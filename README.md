@@ -1,99 +1,43 @@
-# Air Draw ✋🎨
+# Air Draw 🎨✋
 
-Air Draw is a web-based, real-time collaborative drawing application that allows users to paint on a digital canvas using natural hand gestures captured by their webcam. Leveraging advanced computer vision and peer-to-peer data channels, Air Draw enables zero-install, zero-server multiplayer collaboration directly in the web browser.
+A single-file, highly interactive HTML5 canvas real-time collaborative air drawing game. Air Draw uses computer vision to track your hand gestures via your webcam and lets you draw on the screen just by moving your finger in the air. Connect with friends and draw on the same canvas in real-time with zero server latency, thanks to WebRTC peer-to-peer syncing!
 
----
+## Features 🚀
+- **Hand Gesture Recognition**: Built with MediaPipe Hands. Uses the index finger for drawing and open palm for pausing.
+- **Advanced Smoothing Filters**: Employs mathematical smoothing (Kalman 1D, Double Exponential, SMA) to ensure perfectly smooth curves even with jittery webcam input.
+- **Real-Time Multiplayer**: Powered by PeerJS, offering seamless peer-to-peer drawing synchronization.
+- **Glassmorphic UI**: A beautiful, dark-mode, modern interface built with premium CSS.
+- **No Build Step**: Runs completely client-side in a single `index.html` file using CDNs.
 
-## Key Features
+## How It Works 🛠️
+1. **Camera Input**: The app captures your webcam feed.
+2. **Gesture Parsing**: MediaPipe analyzes the video frames to detect hand landmarks.
+    - *Draw Mode*: Point your index finger up, and keep other fingers closed.
+    - *Pause Mode*: Open your hand (all fingers up).
+3. **Rendering Pipeline**: The raw finger coordinates are passed through multiple smoothing algorithms to calculate a bezier curve path, which is then drawn onto the HTML5 Canvas.
+4. **Peer Synchronization**: When another user connects via your unique Peer ID, your strokes and cursor movements are relayed over a WebRTC data channel. 
 
-1. **Natural Hand Gesture Controls**
-   * ☝️ **Draw Mode**: Extend only your index finger (other fingers folded) to write or draw.
-   * 🖐️ **Hover / Pause Mode**: Open your palm (all fingers extended) to move your cursor around the canvas without drawing.
-   * ✊ **Erase Mode**: Close your fist (all fingers folded) to activate the eraser (3x brush width).
-   * **Visual Feedback**: The interface features a real-time gesture legend HUD that illuminates dynamically as you switch gestures.
-
-2. **Advanced Landmark Smoothing Filters**
-   Webcam gesture detection is naturally susceptible to coordinate jitter. Air Draw implements four custom-coded mathematical filters that you can toggle on-the-fly to refine your strokes:
-   * **Raw**: Direct tracking inputs (no smoothing).
-   * **Simple Moving Average (SMA)**: Running average of the last 5 coordinates.
-   * **Double Exponential Smoothing**: Employs level and trend forecasting ($\alpha = 0.3, \beta = 0.1$) to predict and smooth curves.
-   * **Kalman Filter (1D)**: Employs discrete state estimation with tuned process noise ($Q = 0.01$) and measurement noise ($R = 0.1$) to produce smooth, professional vector-like curves.
-
-3. **Smooth Vector Drawing Engine**
-   * Computes **C1 continuous quadratic Bezier curves** between subsequent midpoint-smoothed coordinates rather than drawing jagged line-to-line segments.
-   * Implements a mirrored Picture-in-Picture (PiP) webcam feed overlayed with a custom skeleton tracking visualizer.
-   * Transparent eraser mapping using HTML5 canvas `destination-out` compositing.
-   * Responsive undo stack (Ctrl+Z) supporting up to 10 states via offscreen canvas buffering.
-
-4. **Serverless Real-Time Collaboration**
-   * Uses **PeerJS (WebRTC)** to connect clients directly. No drawing coordinates or strokes are ever sent to a database server.
-   * Fully synchronized online peer counts, remote custom artist names, neon cursors, and global canvas actions (clearing and undoing).
-   * Host rooms auto-generate an 8-character ID (`air-draw-room-[roomId]`) and sync canvas data to new peers on load.
-
----
-
-## Tech Stack
-
-* **Front-End**: Vanilla HTML5, CSS3 (Glassmorphic design system), Javascript (ES6)
-* **Computer Vision**: MediaPipe Hands (Lite model)
-* **Multiplayer**: PeerJS (WebRTC Data Channels)
-* **Icons & Fonts**: Lucide Icons, Google Fonts (Outfit, JetBrains Mono)
-
----
-
-## Installation & Local Execution
-
-### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
-
-### Setup Instructions
+## Getting Started 💻
+Since there is no build step, getting started is incredibly simple:
 
 1. Clone the repository:
    ```bash
    git clone https://github.com/Onkar86/Air-Draw.git
-   cd Air-Draw
    ```
+2. Open `index.html` in any modern web browser (Chrome or Edge recommended).
+3. Allow camera permissions when prompted.
+4. Start drawing!
 
-2. Install the local development server dependency:
-   ```bash
-   npm install
-   ```
+To play with a friend:
+1. One player copies their `Peer ID` and sends it to the other player.
+2. The second player pastes the ID into the "Connect to Peer" input and hits connect.
+3. Both players can now see each other's cursors and draw together!
 
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
+## Technologies Used ⚙️
+- **HTML5 Canvas**: High-performance drawing API.
+- **MediaPipe Hands**: Lightweight, in-browser hand tracking.
+- **PeerJS**: WebRTC abstraction for peer-to-peer data channels.
+- **Vanilla JavaScript & CSS**: Zero dependencies or heavy frameworks.
 
-4. Open the application in your browser:
-   * Navigate to `http://localhost:3000`
-   * Grant webcam access when prompted.
-
----
-
-## How It Works Under the Hood
-
-### Gesture Classification
-Fingers are classified as **Up** or **Down** by comparing the relative Y-coordinate of the finger's tip landmark against its PIP (Proximal Interphalangeal) joint landmark in the MediaPipe Hands skeleton output.
-* **Index Finger**: `Landmark 8` (Tip) vs. `Landmark 6` (PIP)
-* **Middle Finger**: `Landmark 12` (Tip) vs. `Landmark 10` (PIP)
-* **Ring Finger**: `Landmark 16` (Tip) vs. `Landmark 14` (PIP)
-* **Pinky Finger**: `Landmark 20` (Tip) vs. `Landmark 18` (PIP)
-
-### Smoothing Mechanics (Kalman Filter 1D)
-The Kalman Filter estimates the true position of the hand pointer by balancing the predicted state model against incoming webcam coordinate measurements:
-
-$$\hat{x}_t = \hat{x}_{t-1} + K_t (z_t - \hat{x}_{t-1})$$
-
-$$K_t = \frac{P_{t-1} + Q}{P_{t-1} + Q + R}$$
-
-Where:
-* $z_t$ is the raw coordinate measurement.
-* $K_t$ is the Kalman gain.
-* $Q$ is the process variance (system model uncertainty).
-* $R$ is the measurement variance (sensor noise).
-* $P_t$ is the updated error covariance.
-
----
-
-## License
-MIT License. Feel free to clone, modify, and distribute.
+## License 📄
+This project is open-source and available under the MIT License.
