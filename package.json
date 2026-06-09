@@ -1,0 +1,13 @@
+{
+  "name": "air-draw",
+  "version": "1.0.0",
+  "description": "Real-time collaborative air drawing game using webcam and hand gestures.",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 3000",
+    "dev": "http-server -p 3000"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
